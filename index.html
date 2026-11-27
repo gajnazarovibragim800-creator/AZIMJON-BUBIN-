@@ -1,52 +1,193 @@
+
 <!DOCTYPE html>
 <html lang="tg">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Барои Азимҷон</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f0f2f5;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            margin: 0;
-            padding: 20px;
-            text-align: center;
-        }
-        .card {
-            background: white;
-            padding: 25px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            max-width: 400px;
-            width: 100%;
-        }
-        h1 {
-            color: #1877f2;
-            margin-bottom: 10px;
-        }
-        p {
-            color: #555;
-            font-size: 16px;
-        }
-        img {
-            max-width: 100%;
-            height: auto;
-            border-radius: 12px;
-            margin-top: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZIMJON</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#10131b;
+  color:white;
+  padding:20px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+}
+.logo{font-size:25px;font-weight:bold;color:#54e0a0}
+.profile{
+  background:#202635;
+  padding:12px;
+  border-radius:15px;
+}
+.card{
+  background:#202635;
+  border-radius:22px;
+  padding:22px;
+  margin-bottom:18px;
+}
+.balance{
+  background:linear-gradient(135deg,#7148ff,#3922a8);
+  text-align:center;
+}
+.small{color:#b7bfd0;font-size:14px}
+.coins{font-size:38px;font-weight:bold;margin:15px 0}
+button{
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:15px;
+  background:#54e0a0;
+  color:#10131b;
+  font-size:17px;
+  font-weight:bold;
+  margin-top:12px;
+}
+button.secondary{
+  background:#30394b;
+  color:white;
+}
+h3{margin-top:0}
+.task{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  background:#30394b;
+  padding:15px;
+  border-radius:14px;
+  margin-top:12px;
+}
+.task button{
+  width:auto;
+  margin:0;
+  padding:10px 14px;
+}
+nav{
+  display:flex;
+  gap:10px;
+  margin-top:20px;
+}
+nav button{
+  background:#202635;
+  color:white;
+  font-size:14px;
+}
+</style>
 </head>
 <body>
-    <div class="card">
-        <h1>Салом, Азимҷон!</h1>
-        <p>Ин саҳифа махсус барои ту сохта шудааст.</p>
-        <img src="https://via.placeholder.com/400x400.png?text=Сурати+Азимҷон" alt="Сурати Азимҷон">
-    </div>
+
+<header>
+  <div class="logo">AZIMJON</div>
+  <div class="profile">👤 <span id="username">Дӯст</span></div>
+</header>
+
+<div class="card balance">
+  <div class="small">Баланси шумо</div>
+  <div class="coins">🪙 <span id="balance">0</span></div>
+  <div class="small">Тангаҳои AZIMJON</div>
+  <button onclick="collect()">🪙 Ҷамъ кардани танга</button>
+</div>
+
+<div class="card">
+  <h3>🎁 Бонуси ҳаррӯза</h3>
+  <p class="small">Ҳар рӯз бонуси худро гиред!</p>
+  <button class="secondary" id="bonus" onclick="dailyBonus()">
+    Гирифтани бонус +100
+  </button>
+</div>
+
+<div class="card">
+  <h3>📋 Вазифаҳо</h3>
+
+  <div class="task">
+    <span>⭐ Вазифаи аввал</span>
+    <button onclick="taskReward(this)">+50</button>
+  </div>
+
+  <div class="task">
+    <span>🚀 Вазифаи дуюм</span>
+    <button onclick="taskReward(this)">+100</button>
+  </div>
+
+  <div class="task">
+    <span>💎 Вазифаи сеюм</span>
+    <button onclick="taskReward(this)">+200</button>
+  </div>
+</div>
+
+<div class="card">
+  <h3>💰 Баровардани тангаҳо</h3>
+  <p class="small">
+    Ин қисм баъд аз пайваст кардани сервер ва
+    системаи пардохт фаъол мешавад.
+  </p>
+  <button class="secondary" onclick="alert('Қисми пардохт ҳоло сохта мешавад')">
+    Баровардани тангаҳо
+  </button>
+</div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready();
+tg.expand();
+
+let balance = 0;
+let lastBonus = "";
+
+const user = tg.initDataUnsafe?.user;
+if(user){
+  document.getElementById("username").textContent =
+    user.first_name || "Дӯст";
+}
+
+function updateBalance(){
+  document.getElementById("balance").textContent = balance;
+}
+
+function collect(){
+  balance += 1;
+  updateBalance();
+}
+
+function dailyBonus(){
+  const today = new Date().toDateString();
+
+  if(lastBonus === today){
+    alert("Бонуси имрӯзро аллакай гирифтед!");
+    return;
+  }
+
+  lastBonus = today;
+  balance += 100;
+  updateBalance();
+
+  document.getElementById("bonus").textContent =
+    "Бонус гирифта шуд ✓";
+}
+
+function taskReward(button){
+  if(button.dataset.done){
+    alert("Ин вазифаро аллакай иҷро кардед!");
+    return;
+  }
+
+  const amount = Number(button.textContent.replace("+",""));
+  balance += amount;
+  button.dataset.done = "1";
+  button.textContent = "✓";
+  updateBalance();
+}
+
+updateBalance();
+</script>
+
 </body>
 </html>
